@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter LLM Prompting Assessment & Feedback</title>
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Layout Components */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .nav-tab:last-child {
+            border-right: none;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Prompt Library Styles */
+        .search-filter-container {
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .prompt-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .prompt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .prompt-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .prompt-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .prompt-title {
+            color: #333;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0 0 0 15px;
+            flex-grow: 1;
+        }
+
+        .prompt-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #e9ecef;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .prompt-usage {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .usage-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        /* Assessment Styles */
+        .question {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: #f0f0f0;
+        }
+
+        .scenario-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* Skill Matrix Styles */
+        .skill-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .skill-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .skill-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+        }
+
+        /* Prompt Analyzer Styles */
+        .analyzer-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .analyzer-input,
+        .analyzer-output {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .analyzer-textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .analyzer-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .analysis-section {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .analysis-score {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .score-excellent {
+            background: #28a745;
+        }
+
+        .score-good {
+            background: #17a2b8;
+        }
+
+        .score-fair {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .score-poor {
+            background: #dc3545;
+        }
+
+        .improvement-item {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .strength-item {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #28a745;
+        }
+
+        .example-prompts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .example-prompt {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .example-prompt:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .example-prompt h5 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .example-prompt p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .example-prompt code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .copy-success {
+            background: #6c757d !important;
+            cursor: default;
+        }
+
+        /* Results and Feedback */
+        .results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .feedback-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feedback-category {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .alert-info {
+            background: #cce7ff;
+            border-color: #007bff;
+            color: #004085;
+        }
+
+        .suggestions-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .suggestions-title {
+            color: #856404;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .suggestion-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ffc107;
+            font-size: 0.95rem;
+        }
+
+        /* Real-time Feedback Widget */
+        .real-time-feedback {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            max-width: 300px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .close-feedback {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .nav-tab:last-child {
+                border-bottom: none;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analyzer-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 LLM Prompting Skills Assessment</h1>
+            <p>Evaluate and enhance your recruitment prompting expertise</p>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="app.showSection('prompt-library')">Prompt Library</button>
+            <button class="nav-tab" onclick="app.showSection('knowledge-test')">Knowledge Test</button>
+            <button class="nav-tab" onclick="app.showSection('practical-scenarios')">Practical Scenarios</button>
+            <button class="nav-tab" onclick="app.showSection('skill-matrix')">Skill Matrix</button>
+            <button class="nav-tab" onclick="app.showSection('prompt-analyzer')">Prompt Analyzer</button>
+            <button class="nav-tab" onclick="app.showSection('feedback-form')">Submit Feedback</button>
+        </nav>
+
+        <!-- Prompt Library Section -->
+        <section id="prompt-library" class="content-section active">
+            <h2>📚 Complete Prompt Library</h2>
+            <p style="margin-bottom: 25px; color: #666;">Copy and use these optimized prompts directly with your LLM. No modifications needed.</p>
+
+            <div class="search-filter-container">
+                <input type="text" class="search-box" id="prompt-search" placeholder="🔍 Search prompts by keyword, number, or use case..." onkeyup="promptLibrary.filterPrompts()">
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="promptLibrary.filterByCategory('all')">All Prompts</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('setup')">Setup & Analysis</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('sourcing')">Sourcing</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('assessment')">Assessment</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('interview')">Interview</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('outreach')">Outreach</button>
+                    <button class="filter-btn" onclick="promptLibrary.filterByCategory('verification')">Verification</button>
+                </div>
+            </div>
+
+            <div id="prompts-container"></div>
+        </section>
+
+        <!-- Knowledge Test Section -->
+        <section id="knowledge-test" class="content-section">
+            <h2>📚 Knowledge Assessment</h2>
+            <p style="margin-bottom: 25px; color: #666;">Test your understanding of the recruitment prompts and their applications.</p>
+
+            <div id="knowledge-questions"></div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="knowledgeTest.submit()">Submit Assessment</button>
+                <button class="btn btn-secondary" onclick="knowledgeTest.reset()" style="margin-left: 10px;">Reset</button>
+            </div>
+
+            <div id="knowledge-results" class="results"></div>
+        </section>
+
+        <!-- Practical Scenarios Section -->
+        <section id="practical-scenarios" class="content-section">
+            <h2>💼 Practical Scenarios</h2>
+            <p style="margin-bottom: 25px; color: #666;">Apply your knowledge to real-world recruitment situations.</p>
+
+            <div id="scenario-questions"></div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="scenarioTest.submit()">Submit Scenarios</button>
+                <button class="btn btn-secondary" onclick="scenarioTest.reset()" style="margin-left: 10px;">Reset</button>
+            </div>
+
+            <div id="scenario-results" class="results"></div>
+        </section>
+
+        <!-- Skill Matrix Section -->
+        <section id="skill-matrix" class="content-section">
+            <h2>📊 Skill Proficiency Matrix</h2>
+            <p style="margin-bottom: 25px; color: #666;">Self-assess your proficiency in different prompting areas.</p>
+
+            <div class="alert alert-info">
+                <strong>Instructions:</strong> Rate your current skill level in each area from 1 (Beginner) to 5 (Expert).
+            </div>
+
+            <div id="skill-assessment"></div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="skillMatrix.generateReport()">Generate Skill Report</button>
+                <button class="btn btn-secondary" onclick="skillMatrix.reset()" style="margin-left: 10px;">Reset</button>
+            </div>
+
+            <div id="skill-results" class="results"></div>
+        </section>
+
+        <!-- Prompt Analyzer Section -->
+        <section id="prompt-analyzer" class="content-section">
+            <h2>🔍 Custom Prompt Analyzer</h2>
+            <p style="margin-bottom: 25px; color: #666;">Analyze and improve your custom recruitment prompts with AI-powered feedback and optimization suggestions.</p>
+
+            <div class="analyzer-container">
+                <div class="analyzer-input">
+                    <h3>📝 Your Custom Prompt</h3>
+                    <p style="color: #666; margin-bottom: 15px;">Paste your recruitment prompt below for analysis:</p>
+                    <textarea 
+                        id="custom-prompt-input" 
+                        class="analyzer-textarea"
+                        placeholder="Example: Analyze this resume against the job description and tell me if the candidate is a good fit..."
+                    ></textarea>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="promptAnalyzer.analyze()">🔍 Analyze Prompt</button>
+                        <button class="btn btn-secondary" onclick="promptAnalyzer.clear()" style="margin-left: 10px;">Clear</button>
+                    </div>
+                </div>
+
+                <div class="analyzer-output">
+                    <h3>📊 Analysis Results</h3>
+                    <div id="analysis-results">
+                        <div style="text-align: center; color: #666; padding: 40px;">
+                            <p>Enter your custom prompt and click "Analyze Prompt" to see detailed feedback and improvement suggestions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggestions-box">
+                <div class="suggestions-title">💡 Prompt Writing Best Practices</div>
+                <div class="suggestion-item">
+                    <strong>Be Specific:</strong> Include exact output format, required sections, and expected structure.
+                </div>
+                <div class="suggestion-item">
+                    <strong>Use Examples:</strong> Show the AI what good output looks like with concrete examples.
+                </div>
+                <div class="suggestion-item">
+                    <strong>Set Context:</strong> Clearly define your role as a recruiter and the task objective.
+                </div>
+                <div class="suggestion-item">
+                    <strong>Include Constraints:</strong> Specify word limits, formatting requirements, and tone preferences.
+                </div>
+            </div>
+
+            <div class="example-prompts">
+                <div class="example-prompt" onclick="promptAnalyzer.loadExample('screening')">
+                    <h5>Screening Example</h5>
+                    <p>A well-structured candidate screening prompt with clear scoring criteria.</p>
+                    <code>Click to load example</code>
+                </div>
+                <div class="example-prompt" onclick="promptAnalyzer.loadExample('sourcing')">
+                    <h5>Sourcing Example</h5>
+                    <p>Effective boolean search generation with multiple variations.</p>
+                    <code>Click to load example</code>
+                </div>
+                <div class="example-prompt" onclick="promptAnalyzer.loadExample('interview')">
+                    <h5>Interview Example</h5>
+                    <p>Targeted interview question generation based on role requirements.</p>
+                    <code>Click to load example</code>
+                </div>
+                <div class="example-prompt" onclick="promptAnalyzer.loadExample('outreach')">
+                    <h5>Outreach Example</h5>
+                    <p>Personalized candidate outreach with high response rates.</p>
+                    <code>Click to load example</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feedback Form Section -->
+        <section id="feedback-form" class="content-section">
+            <h2>💬 Submit Feedback & Queries</h2>
+            <p style="margin-bottom: 25px; color: #666;">Share your questions, suggestions, or request additional training materials.</p>
+
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="userName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Department/Team</label>
+                    <input type="text" id="userDepartment">
+                </div>
+
+                <div class="form-group">
+                    <label>Experience Level *</label>
+                    <select id="experienceLevel" required>
+                        <option value="">Select your experience level</option>
+                        <option value="beginner">Beginner (0-1 years)</option>
+                        <option value="intermediate">Intermediate (1-3 years)</option>
+                        <option value="advanced">Advanced (3-5 years)</option>
+                        <option value="expert">Expert (5+ years)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Feedback Type *</label>
+                    <select id="feedbackType" required>
+                        <option value="">Select feedback type</option>
+                        <option value="question">Question about prompts</option>
+                        <option value="suggestion">Improvement suggestion</option>
+                        <option value="bug">Report an issue</option>
+                        <option value="training">Request additional training</option>
+                        <option value="success">Share success story</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Which prompts are you having difficulty with? (Check all that apply)</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="1"> 1. System Prompt Setup
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="2"> 2. Keyword Extraction
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="3"> 3. Similar Keywords
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="4"> 4. Boolean Search
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="5"> 5. Target Companies
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="6"> 6. Interview Questions
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="7"> 7. Candidate Fit Assessment
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="8"> 8. Outreach Emails
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="9"> 9. Salary Benchmarking
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="10"> 10. Experience Verification
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Detailed Message *</label>
+                    <textarea id="feedbackMessage" placeholder="Please provide detailed information about your question, suggestion, or issue..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Priority Level</label>
+                    <select id="priorityLevel">
+                        <option value="low">Low - General inquiry</option>
+                        <option value="medium" selected>Medium - Need assistance</option>
+                        <option value="high">High - Blocking my work</option>
+                        <option value="urgent">Urgent - Critical issue</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Would you like a follow-up call?</label>
+                    <select id="followUpCall">
+                        <option value="no">No, email response is sufficient</option>
+                        <option value="yes">Yes, please schedule a call</option>
+                        <option value="maybe">Maybe, depending on the complexity</option>
+                    </select>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">Submit Feedback</button>
+                    <button type="reset" class="btn btn-secondary" style="margin-left: 10px;">Clear Form</button>
+                </div>
+            </form>
+
+            <div id="feedback-success" class="alert alert-success" style="display: none;">
+                <strong>Thank you!</strong> Your feedback has been submitted successfully. We'll respond within 24-48 hours.
+            </div>
+        </section>
+
+        <!-- Real-time Feedback Widget -->
+        <div id="real-time-feedback" class="real-time-feedback">
+            <div class="feedback-header">
+                <h4 style="margin: 0;">💡 Smart Suggestions</h4>
+                <button class="close-feedback" onclick="feedbackWidget.close()">×</button>
+            </div>
+            <div id="dynamic-suggestions"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Models
+        const DATA = {
+            promptLibrary: [
+                {
+                    id: 1,
+                    title: "System Prompt Setup",
+                    category: "setup",
+                    content: "You are a professional recruitment assistant. Analyze uploaded documents (job description and resume) and provide concise, actionable insights. Respond in a professional manner, be economical with words, and focus on practical outcomes. Always structure your responses clearly and avoid unnecessary elaboration.",
+                    usage: "Use this as your initial system prompt before analyzing any job description and resume combination.",
+                    timesSaved: "Sets consistent analysis framework",
+                    keywords: ["system", "setup", "professional", "analysis"]
+                },
+                {
+                    id: 2,
+                    title: "Extract Keywords from Job Description",
+                    category: "setup",
+                    content: "Analyze the uploaded job description and extract:\n1. Required technical skills (list format)\n2. Preferred qualifications\n3. Key responsibilities\n4. Must-have experience requirements\n5. Industry-specific keywords\nProvide output in bullet points for easy reference.",
+                    usage: "First step in any job analysis - creates foundation for all other prompts",
+                    timesSaved: "85-90% reduction in manual keyword identification",
+                    keywords: ["keywords", "skills", "qualifications", "responsibilities", "technical"]
+                },
+                {
+                    id: 3,
+                    title: "Generate Similar Keywords for Testing",
+                    category: "sourcing",
+                    content: "Based on the job description provided, generate 20 alternative keywords and phrases that have similar meaning to the key requirements. Format as comma-separated values for easy copying. Focus on synonyms, related technologies, and industry variations of the main terms.",
+                    usage: "Expands search reach by finding candidates who use different terminology",
+                    timesSaved: "Improves search results by 40-50%",
+                    keywords: ["synonyms", "alternatives", "variations", "search", "terminology"]
+                },
+                {
+                    id: 4,
+                    title: "Create Boolean Search Patterns for LinkedIn",
+                    category: "sourcing",
+                    content: "Generate 5 LinkedIn boolean search strings using the job description requirements. Format each search string on a separate line for direct copy-paste into LinkedIn recruiter search. Include:\nAND/OR operators\nParentheses for grouping",
+                    usage: "Copy-paste directly into LinkedIn Recruiter for targeted candidate searches",
+                    timesSaved: "90% faster than manual boolean creation",
+                    keywords: ["boolean", "linkedin", "search", "operators", "recruiting"]
+                },
+                {
+                    id: 5,
+                    title: "Identify Target Companies",
+                    category: "sourcing",
+                    content: "Based on the job description and industry context, recommend 15 target companies where candidates with this profile typically work. Categorize as:\nDirect competitors (5 companies)\nAdjacent industries (5 companies)\nConsulting/service providers (5 companies)\nList company names only, one per line.",
+                    usage: "Provides strategic company targets for candidate sourcing and research",
+                    timesSaved: "60% faster company identification",
+                    keywords: ["companies", "competitors", "targets", "industry", "sourcing"]
+                },
+                {
+                    id: 6,
+                    title: "Interview Questions Generator",
+                    category: "interview",
+                    content: "Generate 10 targeted interview questions based on the job description. Structure as:\n3 technical competency questions\n3 behavioral questions related to key responsibilities\n2 experience verification questions\n2 culture fit questions\nEach question should be specific to the role requirements.",
+                    usage: "Use for structured interview preparation and consistent evaluation",
+                    timesSaved: "70-75% reduction in interview prep time",
+                    keywords: ["interview", "questions", "technical", "behavioral", "competency"]
+                },
+                {
+                    id: 7,
+                    title: "Candidate Fit Assessment",
+                    category: "assessment",
+                    content: "Compare the uploaded resume against the job description and provide:\nMATCH SCORE: X/10\nSTRENGTHS: [List 3-4 key matching points]\nGAPS: [List 2-3 missing requirements]\nRECOMMENDATION: [One sentence: Proceed/Decline/Conditional with reason]\nNEXT STEPS: [Specific action items if proceeding]",
+                    usage: "Primary screening tool for initial candidate evaluation",
+                    timesSaved: "60-65% faster screening process",
+                    keywords: ["assessment", "screening", "match", "score", "evaluation"]
+                },
+                {
+                    id: 8,
+                    title: "Candidate Outreach Email Template",
+                    category: "outreach",
+                    content: "Draft a personalized recruitment email using both documents. Include:\nCompelling subject line\nBrief role overview (2 sentences)\nWhy they're a good fit (1 specific point from their background)\nClear call-to-action\nProfessional closing\nKeep total length under 150 words. Make it conversational but professional.",
+                    usage: "Personalized outreach that increases response rates by 15-20%",
+                    timesSaved: "80% reduction in email drafting time",
+                    keywords: ["outreach", "email", "personalized", "response", "communication"]
+                },
+                {
+                    id: 9,
+                    title: "Salary Benchmarking Questions",
+                    category: "assessment",
+                    content: "Generate specific questions to gather compensation information:\nCurrent Package Questions:\n1. [Base salary question]\n2. [Variable compensation question]\n3. [Benefits inquiry]\nExpectations Questions:\n1. [Target salary question]\n2. [Non-negotiable requirements]\n3. [Timeline flexibility]\nMarket Research: Suggest 3 salary benchmarking sources for this role level and location",
+                    usage: "Structured approach to salary discussions and market research",
+                    timesSaved: "Ensures comprehensive compensation data collection",
+                    keywords: ["salary", "compensation", "benchmarking", "market", "benefits"]
+                },
+                {
+                    id: 10,
+                    title: "Experience Verification Checklist",
+                    category: "verification",
+                    content: "Create a verification checklist based on the candidate's resume:\nTECHNICAL SKILLS TO VERIFY: [List 5 key technical claims from resume]\nEXPERIENCE TO CONFIRM: [List 3 recent role responsibilities to verify]\nREFERENCE CHECK QUESTIONS:\n1. [Question about key achievement]\n2. [Question about technical competency]\n3. [Question about work style/culture fit]\nRED FLAGS TO EXPLORE: [Any timeline gaps or inconsistencies noted]",
+                    usage: "Systematic verification of candidate claims and background",
+                    timesSaved: "Reduces verification errors by 30%",
+                    keywords: ["verification", "reference", "background", "technical", "validation"]
+                }
+            ],
+
+            quickReference: {
+                "Fast Assessment": [7, 8],
+                "Full Evaluation": [2, 5, 7, 10],
+                "Interview Prep": [6, 9],
+                "Sourcing Focus": [3, 4, 5]
+            },
+
+            knowledgeQuestions: [
+                {
+                    id: 1,
+                    question: "Which prompt is most appropriate for initial candidate screening?",
+                    options: [
+                        "Interview Questions Generator",
+                        "Candidate Fit Assessment",
+                        "Salary Benchmarking",
+                        "Cultural Fit Prediction"
+                    ],
+                    correct: 1,
+                    explanation: "Candidate Fit Assessment (Prompt #7) provides a structured match score and recommendation for initial screening."
+                },
+                {
+                    id: 2,
+                    question: "What is the recommended time savings for resume screening using LLM prompts?",
+                    options: [
+                        "30-40%",
+                        "50-55%",
+                        "60-65%",
+                        "70-75%"
+                    ],
+                    correct: 2,
+                    explanation: "The document states 60-65% time savings per candidate in resume screening."
+                },
+                {
+                    id: 3,
+                    question: "Which prompts should be used together for comprehensive sourcing?",
+                    options: [
+                        "Prompts #1, #2, #3",
+                        "Prompts #2, #4, #5",
+                        "Prompts #6, #7, #8",
+                        "Prompts #9, #10"
+                    ],
+                    correct: 1,
+                    explanation: "Keywords extraction (#2), Boolean search (#4), and target companies (#5) work together for effective sourcing."
+                },
+                {
+                    id: 4,
+                    question: "What should be the maximum length for outreach emails?",
+                    options: [
+                        "100 words",
+                        "150 words",
+                        "200 words",
+                        "No limit specified"
+                    ],
+                    correct: 1,
+                    explanation: "Prompt #8 specifies keeping total length under 150 words while being conversational but professional."
+                },
+                {
+                    id: 5,
+                    question: "How many companies should be recommended in the Target Companies prompt?",
+                    options: [
+                        "10 companies total",
+                        "15 companies (5 competitors, 5 adjacent, 5 consulting)",
+                        "20 companies total",
+                        "As many as possible"
+                    ],
+                    correct: 1,
+                    explanation: "Prompt #5 specifies 15 companies categorized as 5 direct competitors, 5 adjacent industries, and 5 consulting/service providers."
+                }
+            ],
+
+            scenarioQuestions: [
+                {
+                    id: 1,
+                    scenario: "You have a Senior Software Engineer position requiring React, Node.js, and AWS experience. You receive a resume from a candidate with 3 years React, 2 years Node.js, but no AWS experience.",
+                    question: "Which prompt sequence would you use for complete evaluation?",
+                    options: [
+                        "Prompts #7 → #8 → #6",
+                        "Prompts #7 → #8",
+                        "Prompts #2 → #7 → #8",
+                        "Prompts #6 → #9"
+                    ],
+                    correct: 0,
+                    explanation: "Use Candidate Fit Assessment (#7) to identify gaps, then Outreach Email (#8) and Interview Questions (#6) for follow-up."
+                },
+                {
+                    id: 2,
+                    scenario: "A hiring manager wants to quickly source candidates for a Data Scientist role. You need to create LinkedIn searches and identify target companies within 30 minutes.",
+                    question: "What's the most efficient prompt sequence?",
+                    options: [
+                        "Prompts #1 → #2 → #3 → #4 → #5",
+                        "Prompts #2 → #4 → #5",
+                        "Prompts #3 → #4 only",
+                        "Prompts #2 → #3 → #4 → #5"
+                    ],
+                    correct: 3,
+                    explanation: "The Quick Reference lists prompts #3, #4, #5 for 'Sourcing Focus' - the most efficient sequence for quick sourcing needs."
+                },
+                {
+                    id: 3,
+                    scenario: "You have a candidate who looks perfect on paper, but you want to ensure thorough verification before presenting to the hiring manager.",
+                    question: "What verification approach should you take?",
+                    options: [
+                        "Just use Prompt #10",
+                        "Use Prompts #10 → #7",
+                        "Use Prompts #7 only",
+                        "Use Prompts #10 → #6"
+                    ],
+                    correct: 1,
+                    explanation: "Experience Verification (#10) followed by final Fit Assessment (#7) provides comprehensive verification."
+                }
+            ],
+
+            skillCategories: [
+                { 
+                    id: 'keyword-extraction', 
+                    name: 'Keyword Extraction & Analysis', 
+                    description: 'Ability to identify and extract relevant technical skills and requirements' 
+                },
+                { 
+                    id: 'boolean-search', 
+                    name: 'Boolean Search Creation', 
+                    description: 'Creating effective LinkedIn and ATS search strings' 
+                },
+                { 
+                    id: 'candidate-assessment', 
+                    name: 'Candidate Fit Assessment', 
+                    description: 'Evaluating candidate-role match and identifying gaps' 
+                },
+                { 
+                    id: 'interview-prep', 
+                    name: 'Interview Preparation', 
+                    description: 'Generating targeted questions and research insights' 
+                },
+                { 
+                    id: 'outreach-personalization', 
+                    name: 'Outreach Personalization', 
+                    description: 'Creating compelling, personalized candidate communications' 
+                },
+                { 
+                    id: 'verification-validation', 
+                    name: 'Experience Verification', 
+                    description: 'Validating candidate claims and conducting reference checks' 
+                }
+            ],
+
+            examplePrompts: {
+                screening: "Analyze the uploaded resume against the job description and provide:\n\nMATCH SCORE: X/10\nSTRENGTHS: [List 3-4 key matching points with specific examples]\nGAPS: [List 2-3 missing requirements with impact assessment]\nRECOMMENDATION: [One sentence: Proceed/Decline/Conditional with clear reasoning]\nNEXT STEPS: [Specific action items if proceeding]\n\nFormat your response in clear sections and be specific about evidence from both documents.",
+
+                sourcing: "Based on the job description requirements, generate 5 LinkedIn boolean search strings for candidate sourcing:\n\n1. Create searches for different experience levels (junior, mid, senior)\n2. Include alternative job titles and synonymous skills\n3. Use proper LinkedIn boolean operators (AND, OR, parentheses)\n4. Format each search on a separate line for easy copy-paste\n5. Include location filters if specified\n\nProvide rationale for each search variation.",
+
+                interview: "Generate 10 targeted interview questions based on the job description:\n\nTECHNICAL QUESTIONS (4):\n- 2 role-specific technical competency questions\n- 2 problem-solving scenario questions\n\nBEHAVIORAL QUESTIONS (4):\n- 2 questions targeting key responsibilities\n- 2 questions assessing cultural fit\n\nEXPERIENCE QUESTIONS (2):\n- Questions to verify specific claims from resume\n\nEach question should include follow-up prompts and what to listen for in responses.",
+
+                outreach: "Draft a personalized recruitment email using the resume and job description:\n\nSUBJECT LINE: [Compelling and specific]\nOPENING: [Personal connection point from their background]\nROLE OVERVIEW: [2-3 sentences highlighting key aspects]\nFIT STATEMENT: [Specific reason why they're a good match]\nCALL TO ACTION: [Clear next step with timeline]\nCLOSING: [Professional but warm]\n\nKeep total length under 150 words. Make it conversational but professional."
+            }
+        };
+
+        // Application State
+        const STATE = {
+            currentFilter: 'all',
+            knowledgeAnswers: {},
+            scenarioAnswers: {},
+            skillRatings: {},
+            currentPromptAnalysis: null
+        };
+
+        // Main Application Controller
+        const app = {
+            init() {
+                this.setupEventListeners();
+                promptLibrary.load();
+                knowledgeTest.load();
+                scenarioTest.load();
+                skillMatrix.load();
+                promptAnalyzer.init();
+                feedbackForm.setup();
+            },
+
+            setupEventListeners() {
+                // Form submission prevention
+                document.getElementById('feedbackForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    feedbackForm.submit();
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        this.handleKeyboardSubmit();
+                    }
+                    if (e.key === 'Escape') {
+                        feedbackWidget.close();
+                    }
+                });
+            },
+
+            handleKeyboardSubmit() {
+                const activeSection = document.querySelector('.content-section.active');
+                const sectionId = activeSection.id;
+                
+                switch(sectionId) {
+                    case 'knowledge-test': 
+                        knowledgeTest.submit(); 
+                        break;
+                    case 'practical-scenarios': 
+                        scenarioTest.submit(); 
+                        break;
+                    case 'skill-matrix': 
+                        skillMatrix.generateReport(); 
+                        break;
+                    case 'prompt-analyzer': 
+                        promptAnalyzer.analyze(); 
+                        break;
+                    case 'feedback-form': 
+                        feedbackForm.submit(); 
+                        break;
+                }
+            },
+
+            showSection(sectionId) {
+                // Hide all sections and remove active classes
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Show selected section and activate tab
+                document.getElementById(sectionId).classList.add('active');
+                event.target.classList.add('active');
+            }
+        };
+
+        // Prompt Library Module
+        const promptLibrary = {
+            load() {
+                const container = document.getElementById('prompts-container');
+                container.innerHTML = '';
+                
+                DATA.promptLibrary.forEach(prompt => {
+                    container.appendChild(this.createPromptCard(prompt));
+                });
+                
+                this.addQuickReference(container);
+            },
+
+            createPromptCard(prompt) {
+                const card = document.createElement('div');
+                card.className = 'prompt-card';
+                card.setAttribute('data-category', prompt.category);
+                card.setAttribute('data-keywords', prompt.keywords.join(' '));
+                
+                card.innerHTML = `
+                    <div class="prompt-header">
+                        <div class="prompt-number">Prompt #${prompt.id}</div>
+                        <h3 class="prompt-title">${prompt.title}</h3>
+                    </div>
+                    
+                    <div class="prompt-content">${prompt.content}</div>
+                    
+                    <div class="prompt-usage">
+                        <div class="usage-title">💡 When to Use:</div>
+                        <p>${prompt.usage}</p>
+                        <div class="usage-title">⚡ Time Savings:</div>
+                        <p>${prompt.timesSaved}</p>
+                    </div>
+                    
+                    <button class="copy-btn" onclick="promptLibrary.copyPrompt(${prompt.id}, this)">📋 Copy Prompt</button>
+                `;
+                
+                return card;
+            },
+
+            addQuickReference(container) {
+                const quickRefDiv = document.createElement('div');
+                quickRefDiv.innerHTML = `
+                    <div class="suggestions-box" style="margin-top: 30px;">
+                        <div class="suggestions-title">🚀 Quick Reference Combinations</div>
+                        ${Object.entries(DATA.quickReference).map(([name, prompts]) => `
+                            <div class="suggestion-item">
+                                <strong>${name}:</strong> Use prompts ${prompts.map(p => `#${p}`).join(', ')} in sequence
+                                <button class="copy-btn" onclick="promptLibrary.copyQuickRef('${prompts.join(',')}')" style="margin-left: 10px; padding: 4px 8px; font-size: 0.8rem;">Copy All</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(quickRefDiv);
+            },
+
+            filterByCategory(category) {
+                STATE.currentFilter = category;
+                
+                // Update active filter button
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                this.applyFilters();
+            },
+
+            filterPrompts() {
+                this.applyFilters();
+            },
+
+            applyFilters() {
+                const searchTerm = document.getElementById('prompt-search').value.toLowerCase();
+                const cards = document.querySelectorAll('.prompt-card');
+                
+                cards.forEach(card => {
+                    const matchesSearch = this.cardMatchesSearch(card, searchTerm);
+                    const matchesCategory = STATE.currentFilter === 'all' || 
+                                          card.getAttribute('data-category') === STATE.currentFilter;
+                    
+                    card.style.display = (matchesSearch && matchesCategory) ? 'block' : 'none';
+                });
+            },
+
+            cardMatchesSearch(card, searchTerm) {
+                if (!searchTerm) return true;
+                
+                const title = card.querySelector('.prompt-title').textContent.toLowerCase();
+                const content = card.querySelector('.prompt-content').textContent.toLowerCase();
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const promptNumber = card.querySelector('.prompt-number').textContent.toLowerCase();
+                
+                return title.includes(searchTerm) || 
+                       content.includes(searchTerm) || 
+                       keywords.includes(searchTerm) ||
+                       promptNumber.includes(searchTerm);
+            },
+
+            async copyPrompt(promptId, button) {
+                const prompt = DATA.promptLibrary.find(p => p.id === promptId);
+                try {
+                    await navigator.clipboard.writeText(prompt.content);
+                    this.showCopySuccess(button);
+                } catch (err) {
+                    console.error('Failed to copy:', err);
+                }
+            },
+
+            async copyQuickRef(promptIds) {
+                const ids = promptIds.split(',').map(id => parseInt(id));
+                const prompts = ids.map(id => {
+                    const prompt = DATA.promptLibrary.find(p => p.id === id);
+                    return `=== PROMPT #${prompt.id}: ${prompt.title.toUpperCase()} ===\n${prompt.content}\n\n`;
+                }).join('');
+                
+                try {
+                    await navigator.clipboard.writeText(prompts);
+                    this.showCopySuccess(event.target);
+                } catch (err) {
+                    console.error('Failed to copy:', err);
+                }
+            },
+
+            showCopySuccess(button) {
+                const originalText = button.textContent;
+                button.textContent = '✅ Copied!';
+                button.classList.add('copy-success');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copy-success');
+                }, 2000);
+            }
+        };
+
+        // Knowledge Test Module
+        const knowledgeTest = {
+            load() {
+                const container = document.getElementById('knowledge-questions');
+                container.innerHTML = '';
+                
+                DATA.knowledgeQuestions.forEach((q, index) => {
+                    container.appendChild(this.createQuestionElement(q, index));
+                });
+            },
+
+            createQuestionElement(question, index) {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <h4>Question ${index + 1}: ${question.question}</h4>
+                    <div class="options">
+                        ${question.options.map((option, optIndex) => `
+                            <label class="option">
+                                <input type="radio" name="q${question.id}" value="${optIndex}" 
+                                       onchange="knowledgeTest.saveAnswer(${question.id}, ${optIndex})">
+                                <span>${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                return questionDiv;
+            },
+
+            saveAnswer(questionId, answerIndex) {
+                STATE.knowledgeAnswers[questionId] = answerIndex;
+            },
+
+            submit() {
+                const totalQuestions = DATA.knowledgeQuestions.length;
+                const answeredQuestions = Object.keys(STATE.knowledgeAnswers).length;
+                
+                if (answeredQuestions < totalQuestions) {
+                    feedbackWidget.show(`Please answer all questions. You've answered ${answeredQuestions} out of ${totalQuestions} questions.`, 'warning');
+                    return;
+                }
+
+                const results = this.calculateResults();
+                this.displayResults(results);
+                feedbackWidget.show('Assessment completed! Check your results below.', 'success');
+            },
+
+            calculateResults() {
+                let correctAnswers = 0;
+                const detailedResults = [];
+
+                DATA.knowledgeQuestions.forEach(q => {
+                    const userAnswer = STATE.knowledgeAnswers[q.id];
+                    const isCorrect = userAnswer === q.correct;
+                    if (isCorrect) correctAnswers++;
+                    
+                    detailedResults.push({
+                        question: q.question,
+                        userAnswer: q.options[userAnswer],
+                        correctAnswer: q.options[q.correct],
+                        isCorrect: isCorrect,
+                        explanation: q.explanation
+                    });
+                });
+
+                const score = Math.round((correctAnswers / DATA.knowledgeQuestions.length) * 100);
+                return { score, detailedResults };
+            },
+
+            displayResults({ score, detailedResults }) {
+                const { level, recommendation } = this.getPerformanceLevel(score);
+                const resultsContainer = document.getElementById('knowledge-results');
+                
+                resultsContainer.innerHTML = `
+                    <div class="score-display">
+                        <div class="score-number">${score}%</div>
+                        <div class="score-label">${level} Performance</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>Recommendation:</strong> ${recommendation}
+                    </div>
+                    
+                    <h3>Detailed Results:</h3>
+                    ${detailedResults.map((result, index) => `
+                        <div class="feedback-category" style="border-left-color: ${result.isCorrect ? '#28a745' : '#dc3545'};">
+                            <h5>Question ${index + 1}: ${result.isCorrect ? '✅ Correct' : '❌ Incorrect'}</h5>
+                            <p><strong>Your Answer:</strong> ${result.userAnswer}</p>
+                            ${!result.isCorrect ? `<p><strong>Correct Answer:</strong> ${result.correctAnswer}</p>` : ''}
+                            <p><strong>Explanation:</strong> ${result.explanation}</p>
+                        </div>
+                    `).join('')}
+                `;
+                
+                resultsContainer.style.display = 'block';
+            },
+
+            getPerformanceLevel(score) {
+                if (score >= 90) return { 
+                    level: 'Excellent', 
+                    recommendation: 'You have mastered the LLM prompting concepts! Consider mentoring other team members.' 
+                };
+                if (score >= 80) return { 
+                    level: 'Good', 
+                    recommendation: 'Strong understanding with minor gaps. Review the missed questions for improvement.' 
+                };
+                if (score >= 70) return { 
+                    level: 'Satisfactory', 
+                    recommendation: 'Basic understanding achieved. Additional practice with practical scenarios recommended.' 
+                };
+                return { 
+                    level: 'Needs Improvement', 
+                    recommendation: 'Consider additional training and practice with the prompt documentation.' 
+                };
+            },
+
+            reset() {
+                STATE.knowledgeAnswers = {};
+                document.querySelectorAll('#knowledge-questions input[type="radio"]').forEach(input => {
+                    input.checked = false;
+                });
+                document.getElementById('knowledge-results').style.display = 'none';
+                feedbackWidget.show('Assessment reset. You can start fresh now!', 'info');
+            }
+        };
+
+        // Scenario Test Module
+        const scenarioTest = {
+            load() {
+                const container = document.getElementById('scenario-questions');
+                container.innerHTML = '';
+                
+                DATA.scenarioQuestions.forEach((q, index) => {
+                    container.appendChild(this.createScenarioElement(q, index));
+                });
+            },
+
+            createScenarioElement(scenario, index) {
+                const scenarioDiv = document.createElement('div');
+                scenarioDiv.className = 'question';
+                scenarioDiv.innerHTML = `
+                    <div class="scenario-box">
+                        <strong>Scenario ${index + 1}:</strong><br>
+                        ${scenario.scenario}
+                    </div>
+                    <h4>${scenario.question}</h4>
+                    <div class="options">
+                        ${scenario.options.map((option, optIndex) => `
+                            <label class="option">
+                                <input type="radio" name="s${scenario.id}" value="${optIndex}" 
+                                       onchange="scenarioTest.saveAnswer(${scenario.id}, ${optIndex})">
+                                <span>${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                return scenarioDiv;
+            },
+
+            saveAnswer(scenarioId, answerIndex) {
+                STATE.scenarioAnswers[scenarioId] = answerIndex;
+            },
+
+            submit() {
+                const totalScenarios = DATA.scenarioQuestions.length;
+                const answeredScenarios = Object.keys(STATE.scenarioAnswers).length;
+                
+                const results = this.calculateResults();
+                this.displayResults(results);
+                feedbackWidget.show('Scenario assessment completed! Review your practical application skills.', 'success');
+            },
+
+            calculateResults() {
+                let correctAnswers = 0;
+                const detailedResults = [];
+
+                DATA.scenarioQuestions.forEach(q => {
+                    const userAnswer = STATE.scenarioAnswers[q.id];
+                    const isCorrect = userAnswer === q.correct;
+                    if (isCorrect) correctAnswers++;
+                    
+                    detailedResults.push({
+                        scenario: q.scenario,
+                        question: q.question,
+                        userAnswer: q.options[userAnswer],
+                        correctAnswer: q.options[q.correct],
+                        isCorrect: isCorrect,
+                        explanation: q.explanation
+                    });
+                });
+
+                const score = Math.round((correctAnswers / DATA.scenarioQuestions.length) * 100);
+                return { score, detailedResults };
+            },
+
+            displayResults({ score, detailedResults }) {
+                const { level, recommendation } = this.getPracticalLevel(score);
+                const resultsContainer = document.getElementById('scenario-results');
+                
+                resultsContainer.innerHTML = `
+                    <div class="score-display">
+                        <div class="score-number">${score}%</div>
+                        <div class="score-label">${level} Application Skills</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>Recommendation:</strong> ${recommendation}
+                    </div>
+                    
+                    <h3>Scenario Analysis:</h3>
+                    ${detailedResults.map((result, index) => `
+                        <div class="feedback-category" style="border-left-color: ${result.isCorrect ? '#28a745' : '#dc3545'};">
+                            <h5>Scenario ${index + 1}: ${result.isCorrect ? '✅ Correct' : '❌ Needs Review'}</h5>
+                            <div class="scenario-box" style="margin: 10px 0;">
+                                ${result.scenario}
+                            </div>
+                            <p><strong>Question:</strong> ${result.question}</p>
+                            <p><strong>Your Choice:</strong> ${result.userAnswer}</p>
+                            ${!result.isCorrect ? `<p><strong>Best Choice:</strong> ${result.correctAnswer}</p>` : ''}
+                            <p><strong>Explanation:</strong> ${result.explanation}</p>
+                        </div>
+                    `).join('')}
+                `;
+                
+                resultsContainer.style.display = 'block';
+            },
+
+            getPracticalLevel(score) {
+                if (score >= 90) return { 
+                    level: 'Expert', 
+                    recommendation: 'Excellent practical application! You can handle complex recruitment scenarios confidently.' 
+                };
+                if (score >= 80) return { 
+                    level: 'Proficient', 
+                    recommendation: 'Good practical skills. Practice with the missed scenarios for mastery.' 
+                };
+                if (score >= 60) return { 
+                    level: 'Developing', 
+                    recommendation: 'Basic practical understanding. More hands-on practice with real scenarios needed.' 
+                };
+                return { 
+                    level: 'Beginner', 
+                    recommendation: 'Focus on understanding how different prompts work together in recruitment workflows.' 
+                };
+            },
+
+            reset() {
+                STATE.scenarioAnswers = {};
+                document.querySelectorAll('#scenario-questions input[type="radio"]').forEach(input => {
+                    input.checked = false;
+                });
+                document.getElementById('scenario-results').style.display = 'none';
+                feedbackWidget.show('Scenarios reset. Ready for another attempt!', 'info');
+            }
+        };
+
+        // Skill Matrix Module
+        const skillMatrix = {
+            load() {
+                const container = document.getElementById('skill-assessment');
+                container.innerHTML = '';
+                
+                DATA.skillCategories.forEach(skill => {
+                    container.appendChild(this.createSkillElement(skill));
+                });
+            },
+
+            createSkillElement(skill) {
+                const skillDiv = document.createElement('div');
+                skillDiv.className = 'question';
+                skillDiv.innerHTML = `
+                    <h4>${skill.name}</h4>
+                    <p style="color: #666; margin-bottom: 15px;">${skill.description}</p>
+                    <div class="options" style="flex-direction: row; justify-content: space-between;">
+                        ${[1, 2, 3, 4, 5].map(level => `
+                            <label class="option" style="flex-direction: column; text-align: center; min-width: 80px;">
+                                <input type="radio" name="skill_${skill.id}" value="${level}" 
+                                       onchange="skillMatrix.saveRating('${skill.id}', ${level})" style="margin-bottom: 5px;">
+                                <span style="font-size: 0.9rem;">${level}</span>
+                                <span style="font-size: 0.8rem; color: #666;">
+                                    ${this.getLevelLabel(level)}
+                                </span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress_${skill.id}" style="width: 0%;"></div>
+                    </div>
+                `;
+                return skillDiv;
+            },
+
+            getLevelLabel(level) {
+                const labels = ['', 'Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
+                return labels[level] || '';
+            },
+
+            saveRating(skillId, rating) {
+                STATE.skillRatings[skillId] = rating;
+                const progressBar = document.getElementById(`progress_${skillId}`);
+                if (progressBar) {
+                    progressBar.style.width = `${(rating / 5) * 100}%`;
+                }
+            },
+
+            generateReport() {
+                const totalSkills = DATA.skillCategories.length;
+                const ratedSkills = Object.keys(STATE.skillRatings).length;
+                
+                if (ratedSkills < totalSkills) {
+                    feedbackWidget.show(`Please rate all skill areas. You've rated ${ratedSkills} out of ${totalSkills} skills.`, 'warning');
+                    return;
+                }
+
+                const results = this.calculateSkillResults();
+                this.displayResults(results);
+                feedbackWidget.show('Skill assessment completed! Your personalized development plan is ready.', 'success');
+            },
+
+            calculateSkillResults() {
+                const averageRating = Object.values(STATE.skillRatings).reduce((sum, rating) => sum + rating, 0) / DATA.skillCategories.length;
+                const strengths = [];
+                const improvementAreas = [];
+
+                DATA.skillCategories.forEach(skill => {
+                    const rating = STATE.skillRatings[skill.id];
+                    if (rating >= 4) {
+                        strengths.push({ name: skill.name, rating: rating });
+                    } else if (rating <= 2) {
+                        improvementAreas.push({ name: skill.name, rating: rating });
+                    }
+                });
+
+                return { averageRating, strengths, improvementAreas };
+            },
+
+            displayResults({ averageRating, strengths, improvementAreas }) {
+                const overallLevel = this.getOverallLevel(averageRating);
+                const resultsContainer = document.getElementById('skill-results');
+                
+                resultsContainer.innerHTML = `
+                    <div class="score-display">
+                        <div class="score-number">${averageRating.toFixed(1)}/5</div>
+                        <div class="score-label">${overallLevel} Overall Proficiency</div>
+                    </div>
+                    
+                    <div class="feedback-categories">
+                        <div class="feedback-category" style="border-left-color: #28a745;">
+                            <h4>💪 Your Strengths</h4>
+                            ${strengths.length > 0 ? 
+                                strengths.map(s => `<p>• ${s.name} (${s.rating}/5)</p>`).join('') :
+                                '<p>Complete more assessments to identify your strengths.</p>'
+                            }
+                        </div>
+                        
+                        <div class="feedback-category" style="border-left-color: #ffc107;">
+                            <h4>🎯 Growth Opportunities</h4>
+                            ${improvementAreas.length > 0 ? 
+                                improvementAreas.map(s => `<p>• ${s.name} (${s.rating}/5)</p>`).join('') :
+                                '<p>Great job! No major improvement areas identified.</p>'
+                            }
+                        </div>
+                    </div>
+                    
+                    <h3>Detailed Skill Breakdown:</h3>
+                    <div class="skill-matrix">
+                        ${DATA.skillCategories.map(skill => {
+                            const rating = STATE.skillRatings[skill.id];
+                            const percentage = (rating / 5) * 100;
+                            return `
+                                <div class="skill-item">
+                                    <div class="skill-name">${skill.name}</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${percentage}%;"></div>
+                                    </div>
+                                    <div class="skill-level">${rating}/5 - ${this.getLevelLabel(rating)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="alert alert-info" style="margin-top: 20px;">
+                        <h4>Personalized Development Plan:</h4>
+                        ${this.getDevelopmentPlan(averageRating)}
+                    </div>
+                `;
+                
+                resultsContainer.style.display = 'block';
+            },
+
+            getOverallLevel(rating) {
+                if (rating >= 4) return 'Advanced';
+                if (rating >= 3) return 'Intermediate';
+                if (rating >= 2) return 'Basic';
+                return 'Beginner';
+            },
+
+            getDevelopmentPlan(averageRating) {
+                if (averageRating >= 4) {
+                    return "You're performing at an advanced level! Consider taking on mentoring responsibilities and contributing to prompt optimization.";
+                } else if (averageRating >= 3) {
+                    return "Solid intermediate skills! Focus on the growth opportunities identified above and practice with complex scenarios.";
+                } else {
+                    return "You're building foundational skills. Consider additional training sessions and pair with experienced team members for hands-on practice.";
+                }
+            },
+
+            reset() {
+                STATE.skillRatings = {};
+                document.querySelectorAll('#skill-assessment input[type="radio"]').forEach(input => {
+                    input.checked = false;
+                });
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    bar.style.width = '0%';
+                });
+                document.getElementById('skill-results').style.display = 'none';
+                feedbackWidget.show('Skill matrix reset. Time for a fresh self-assessment!', 'info');
+            }
+        };
+
+        // Prompt Analyzer Module
+        const promptAnalyzer = {
+            init() {
+                // Initialize the prompt analyzer
+            },
+
+            analyze() {
+                const promptText = document.getElementById('custom-prompt-input').value.trim();
+                
+                if (!promptText) {
+                    feedbackWidget.show('Please enter a prompt to analyze.', 'warning');
+                    return;
+                }
+
+                const analysis = this.performAnalysis(promptText);
+                this.displayAnalysis(analysis);
+                feedbackWidget.show('Prompt analysis completed! Check the detailed feedback.', 'success');
+            },
+
+            performAnalysis(promptText) {
+                const analysis = {
+                    overallScore: 0,
+                    clarity: this.analyzeClarity(promptText),
+                    specificity: this.analyzeSpecificity(promptText),
+                    structure: this.analyzeStructure(promptText),
+                    completeness: this.analyzeCompleteness(promptText),
+                    effectiveness: this.analyzeEffectiveness(promptText),
+                    strengths: [],
+                    improvements: [],
+                    optimizedVersion: ''
+                };
+
+                // Calculate overall score
+                analysis.overallScore = Math.round(
+                    (analysis.clarity.score + analysis.specificity.score + 
+                     analysis.structure.score + analysis.completeness.score + 
+                     analysis.effectiveness.score) / 5
+                );
+
+                // Collect strengths and improvements
+                [analysis.clarity, analysis.specificity, analysis.structure, analysis.completeness, analysis.effectiveness]
+                    .forEach(aspect => {
+                        if (aspect.score >= 8) analysis.strengths.push(aspect.strength);
+                        if (aspect.score <= 6) analysis.improvements.push(aspect.improvement);
+                    });
+
+                // Generate optimized version
+                analysis.optimizedVersion = this.generateOptimizedPrompt(promptText, analysis);
+
+                return analysis;
+            },
+
+            analyzeClarity(prompt) {
+                let score = 5;
+                let feedback = "The prompt needs clearer instructions.";
+                let strength = "Clear and understandable language.";
+                let improvement = "Use more specific language and define technical terms.";
+
+                if (prompt.includes('analyze') || prompt.includes('compare') || prompt.includes('evaluate')) score += 2;
+                if (prompt.includes('provide') || prompt.includes('list') || prompt.includes('generate')) score += 1;
+                if (prompt.length > 50 && prompt.includes('.')) score += 1;
+                if (prompt.toLowerCase().includes('specific') || prompt.toLowerCase().includes('detailed')) score += 1;
+
+                if (score >= 8) {
+                    feedback = "Excellent clarity - instructions are clear and unambiguous.";
+                } else if (score >= 6) {
+                    feedback = "Good clarity with room for minor improvements.";
+                    improvement = "Consider adding more specific examples or clarifying edge cases.";
+                }
+
+                return { score, feedback, strength, improvement };
+            },
+
+            analyzeSpecificity(prompt) {
+                let score = 4;
+                let feedback = "The prompt lacks specific requirements.";
+                let strength = "Includes specific output requirements and formats.";
+                let improvement = "Add specific output format, word limits, and structural requirements.";
+
+                if (prompt.includes('format') || prompt.includes('structure')) score += 2;
+                if (prompt.match(/\d+/)) score += 1; // Contains numbers
+                if (prompt.includes('example') || prompt.includes('like')) score += 1;
+                if (prompt.includes(':') || prompt.includes('-') || prompt.includes('•')) score += 1; // Formatting elements
+                if (prompt.includes('word') || prompt.includes('sentence') || prompt.includes('paragraph')) score += 1;
+
+                if (score >= 8) {
+                    feedback = "Highly specific with clear formatting and output requirements.";
+                } else if (score >= 6) {
+                    feedback = "Good specificity, could benefit from more detailed requirements.";
+                    improvement = "Consider adding word count limits and specific formatting examples.";
+                }
+
+                return { score, feedback, strength, improvement };
+            },
+
+            analyzeStructure(prompt) {
+                let score = 5;
+                let feedback = "The prompt structure could be improved.";
+                let strength = "Well-organized with clear sections and logical flow.";
+                let improvement = "Organize into clear sections with headers and bullet points.";
+
+                if (prompt.includes('\n')) score += 2; // Multi-line structure
+                if (prompt.split(':').length > 2) score += 1; // Multiple sections
+                if (prompt.includes('1.') || prompt.includes('•') || prompt.includes('-')) score += 1; // Lists
+                if (prompt.split('\n').filter(line => line.trim().length > 0).length > 3) score += 1; // Multiple paragraphs
+
+                if (score >= 8) {
+                    feedback = "Excellent structure with clear organization and sections.";
+                } else if (score >= 6) {
+                    feedback = "Good structure, minor improvements could enhance readability.";
+                    improvement = "Consider using numbered lists or bullet points for better organization.";
+                }
+
+                return { score, feedback, strength, improvement };
+            },
+
+            analyzeCompleteness(prompt) {
+                let score = 4;
+                let feedback = "The prompt is missing key elements.";
+                let strength = "Comprehensive prompt covering all necessary aspects.";
+                let improvement = "Include context, output format, constraints, and examples.";
+
+                // Check for key recruitment elements
+                const recruitmentTerms = ['resume', 'job description', 'candidate', 'role', 'position', 'skills', 'experience'];
+                const foundTerms = recruitmentTerms.filter(term => prompt.toLowerCase().includes(term)).length;
+                score += Math.min(foundTerms, 4);
+
+                if (prompt.includes('context') || prompt.includes('background')) score += 1;
+                if (prompt.includes('output') || prompt.includes('result') || prompt.includes('response')) score += 1;
+
+                if (score >= 8) {
+                    feedback = "Complete prompt with all necessary recruitment context and requirements.";
+                } else if (score >= 6) {
+                    feedback = "Mostly complete, minor additions could improve effectiveness.";
+                    improvement = "Consider adding more context about the recruitment process or role requirements.";
+                }
+
+                return { score, feedback, strength, improvement };
+            },
+
+            analyzeEffectiveness(prompt) {
+                let score = 5;
+                let feedback = "The prompt could be more effective for recruitment tasks.";
+                let strength = "Highly effective for achieving recruitment objectives.";
+                let improvement = "Focus on specific recruitment outcomes and actionable insights.";
+
+                // Check for action words
+                const actionWords = ['analyze', 'compare', 'evaluate', 'assess', 'identify', 'determine', 'recommend'];
+                if (actionWords.some(word => prompt.toLowerCase().includes(word))) score += 2;
+
+                // Check for recruitment-specific effectiveness
+                if (prompt.toLowerCase().includes('match') || prompt.toLowerCase().includes('fit')) score += 1;
+                if (prompt.toLowerCase().includes('strengths') || prompt.toLowerCase().includes('gaps')) score += 1;
+                if (prompt.toLowerCase().includes('recommend') || prompt.toLowerCase().includes('next steps')) score += 1;
+
+                if (score >= 8) {
+                    feedback = "Highly effective prompt designed for recruitment success.";
+                } else if (score >= 6) {
+                    feedback = "Good effectiveness, some enhancements could improve results.";
+                    improvement = "Include specific success metrics and actionable recommendations.";
+                }
+
+                return { score, feedback, strength, improvement };
+            },
+
+            generateOptimizedPrompt(originalPrompt, analysis) {
+                let optimized = originalPrompt;
+
+                // Add structure if missing
+                if (analysis.structure.score < 7) {
+                    optimized = `TASK: ${originalPrompt}\n\nOUTPUT FORMAT:\n- [Add specific format requirements]\n\nCONSTRAINTS:\n- [Add limitations or guidelines]`;
+                }
+
+                // Add specificity if missing
+                if (analysis.specificity.score < 7) {
+                    optimized = optimized.replace('analyze', 'analyze and provide a detailed assessment with specific examples');
+                }
+
+                return optimized;
+            },
+
+            displayAnalysis(analysis) {
+                const resultsContainer = document.getElementById('analysis-results');
+                
+                resultsContainer.innerHTML = `
+                    <div class="analysis-section">
+                        <h4>Overall Score <span class="analysis-score ${this.getScoreClass(analysis.overallScore)}">${analysis.overallScore}/10</span></h4>
+                        <p>${this.getOverallFeedback(analysis.overallScore)}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h5>📝 Clarity <span class="analysis-score ${this.getScoreClass(analysis.clarity.score)}">${analysis.clarity.score}/10</span></h5>
+                        <p>${analysis.clarity.feedback}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h5>🎯 Specificity <span class="analysis-score ${this.getScoreClass(analysis.specificity.score)}">${analysis.specificity.score}/10</span></h5>
+                        <p>${analysis.specificity.feedback}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h5>🏗️ Structure <span class="analysis-score ${this.getScoreClass(analysis.structure.score)}">${analysis.structure.score}/10</span></h5>
+                        <p>${analysis.structure.feedback}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h5>✅ Completeness <span class="analysis-score ${this.getScoreClass(analysis.completeness.score)}">${analysis.completeness.score}/10</span></h5>
+                        <p>${analysis.completeness.feedback}</p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h5>🚀 Effectiveness <span class="analysis-score ${this.getScoreClass(analysis.effectiveness.score)}">${analysis.effectiveness.score}/10</span></h5>
+                        <p>${analysis.effectiveness.feedback}</p>
+                    </div>
+
+                    ${analysis.strengths.length > 0 ? `
+                        <div class="analysis-section">
+                            <h5>💪 Strengths</h5>
+                            ${analysis.strengths.map(strength => `<div class="strength-item">${strength}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${analysis.improvements.length > 0 ? `
+                        <div class="analysis-section">
+                            <h5>🎯 Improvement Areas</h5>
+                            ${analysis.improvements.map(improvement => `<div class="improvement-item">${improvement}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="analysis-section">
+                        <h5>✨ Optimization Suggestions</h5>
+                        <div class="improvement-item">
+                            <strong>Enhanced Version:</strong><br>
+                            <code style="display: block; margin-top: 8px; padding: 10px; background: #f8f9fa; border-radius: 4px; font-size: 0.85rem; white-space: pre-wrap;">${analysis.optimizedVersion}</code>
+                        </div>
+                    </div>
+                `;
+            },
+
+            getScoreClass(score) {
+                if (score >= 9) return 'score-excellent';
+                if (score >= 7) return 'score-good';
+                if (score >= 5) return 'score-fair';
+                return 'score-poor';
+            },
+
+            getOverallFeedback(score) {
+                if (score >= 9) return 'Excellent! Your prompt is well-crafted and ready for professional use.';
+                if (score >= 7) return 'Good prompt with minor areas for improvement.';
+                if (score >= 5) return 'Decent foundation, but significant improvements needed.';
+                return 'This prompt needs substantial revision before use.';
+            },
+
+            loadExample(type) {
+                const examplePrompt = DATA.examplePrompts[type];
+                if (examplePrompt) {
+                    document.getElementById('custom-prompt-input').value = examplePrompt;
+                    feedbackWidget.show(`${type.charAt(0).toUpperCase() + type.slice(1)} example loaded! Click "Analyze Prompt" to see the assessment.`, 'info');
+                }
+            },
+
+            clear() {
+                document.getElementById('custom-prompt-input').value = '';
+                document.getElementById('analysis-results').innerHTML = `
+                    <div style="text-align: center; color: #666; padding: 40px;">
+                        <p>Enter your custom prompt and click "Analyze Prompt" to see detailed feedback and improvement suggestions.</p>
+                    </div>
+                `;
+                feedbackWidget.show('Prompt analyzer cleared.', 'info');
+            }
+        };
+
+        // Feedback Form Module
+        const feedbackForm = {
+            setup() {
+                // Form is already set up in HTML
+            },
+
+            submit() {
+                const formData = this.collectFormData();
+                
+                // Validate required fields
+                if (!this.validateForm(formData)) {
+                    feedbackWidget.show('Please fill in all required fields.', 'warning');
+                    return;
+                }
+
+                this.processSubmission(formData);
+            },
+
+            collectFormData() {
+                return {
+                    name: document.getElementById('userName').value,
+                    email: document.getElementById('userEmail').value,
+                    department: document.getElementById('userDepartment').value,
+                    experienceLevel: document.getElementById('experienceLevel').value,
+                    feedbackType: document.getElementById('feedbackType').value,
+                    difficultPrompts: Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value),
+                    message: document.getElementById('feedbackMessage').value,
+                    priority: document.getElementById('priorityLevel').value,
+                    followUp: document.getElementById('followUpCall').value,
+                    timestamp: new Date().toISOString()
+                };
+            },
+
+            validateForm(data) {
+                return data.name && data.email && data.experienceLevel && data.feedbackType && data.message;
+            },
+
+            processSubmission(formData) {
+                // Simulate form submission
+                console.log('Feedback submitted:', formData);
+                
+                // Generate personalized suggestions
+                const suggestions = this.generateSuggestions(formData);
+                this.displaySuccess(formData, suggestions);
+                
+                // Reset form
+                document.getElementById('feedbackForm').reset();
+            },
+
+            generateSuggestions(formData) {
+                const suggestions = [];
+                
+                // Experience level based suggestions
+                if (formData.experienceLevel === 'beginner') {
+                    suggestions.push("🎯 <strong>Start Here:</strong> Begin with Prompt #7 (Candidate Fit Assessment) - it's the most fundamental.");
+                    suggestions.push("📚 <strong>Learning Path:</strong> Spend 15 minutes daily in the Prompt Library.");
+                } else if (formData.experienceLevel === 'intermediate') {
+                    suggestions.push("🚀 <strong>Next Level:</strong> Practice prompt combinations using Quick Reference workflows.");
+                    suggestions.push("📊 <strong>Efficiency Focus:</strong> Aim for 60-65% time reduction in screening.");
+                } else if (formData.experienceLevel === 'advanced') {
+                    suggestions.push("👨‍🏫 <strong>Share Expertise:</strong> Consider mentoring junior team members.");
+                    suggestions.push("🔧 <strong>Innovation:</strong> Experiment with custom prompt modifications.");
+                }
+                
+                // Feedback type specific suggestions
+                if (formData.feedbackType === 'question') {
+                    suggestions.push("❓ <strong>Quick Help:</strong> Check the Prompt Library for detailed usage instructions.");
+                } else if (formData.feedbackType === 'training') {
+                    suggestions.push("📖 <strong>Self-Paced Learning:</strong> Complete all assessment sections.");
+                }
+                
+                return suggestions;
+            },
+
+            displaySuccess(formData, suggestions) {
+                const successDiv = document.getElementById('feedback-success');
+                successDiv.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <strong>Thank you, ${formData.name}!</strong> Your feedback has been submitted successfully.
+                    </div>
+                    
+                    <div class="suggestions-box" style="background: white; border-color: #28a745;">
+                        <div class="suggestions-title" style="color: #155724;">💡 Immediate Suggestions</div>
+                        ${suggestions.map(suggestion => `<div class="suggestion-item">${suggestion}</div>`).join('')}
+                    </div>
+                `;
+                
+                successDiv.style.display = 'block';
+                
+                // Auto-hide after 10 seconds
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 10000);
+            }
+        };
+
+        // Feedback Widget Module
+        const feedbackWidget = {
+            show(message, type) {
+                const widget = document.getElementById('real-time-feedback');
+                const suggestionsDiv = document.getElementById('dynamic-suggestions');
+                
+                const typeIcons = {
+                    'success': '✅',
+                    'warning': '⚠️',
+                    'info': '💡',
+                    'error': '❌'
+                };
+                
+                suggestionsDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.2rem;">${typeIcons[type] || '💡'}</span>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                widget.style.display = 'block';
+                
+                // Auto-hide after 5 seconds for non-warning messages
+                if (type !== 'warning') {
+                    setTimeout(() => {
+                        this.close();
+                    }, 5000);
+                }
+            },
+
+            close() {
+                document.getElementById('real-time-feedback').style.display = 'none';
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
